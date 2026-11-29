@@ -139,6 +139,7 @@ u16 Color7[2];
 u8 Decide_Stage;
 u8 hc3alpha;
 static u8 cursorLock[2];
+bool choseChar[2];
 bool renderWord = false;
 
 /// Side whose pad makes the selections in VS mode against a CPU
@@ -298,15 +299,18 @@ void Sel_PL_Control() {
     const s16 slot_p2 = TrainingHandoffSlot(1);
 
     if (slot_p1 >= 0 && (~p1sw_1 & p1sw_0) & SWK_LEFT_STICK) {
-
-        Sound_SE(ID + 98);
-        cursorLock[slot_p1] ^= 1;
-        TogglePaletteSelect(slot_p1);
+        if (!choseChar[slot_p1]) {
+            Sound_SE(ID + 98);
+            cursorLock[slot_p1] ^= 1;
+            TogglePaletteSelect(slot_p1);
+        }
     }
     if (slot_p2 >= 0 && (~p2sw_1 & p2sw_0) & SWK_LEFT_STICK) {
-        Sound_SE(ID + 98);
-        cursorLock[slot_p2] ^= 1;
-        TogglePaletteSelect(slot_p2);
+        if (!choseChar[slot_p2]) {
+            Sound_SE(ID + 98);
+            cursorLock[slot_p2] ^= 1;
+            TogglePaletteSelect(slot_p2);
+        }
     }
     RenderPaletteSelect(0);
     RenderPaletteSelect(1);
@@ -332,6 +336,8 @@ void Sel_PL_Cont_1st() {
     SsBgmHalfVolume(0);
     cursorLock[0] = 0;
     cursorLock[1] = 0;
+    choseChar[0] = false;
+    choseChar[1] = false;
     Face_No[0] = 0;
     Face_No[1] = 0;
     SO_No[0] = 0;
@@ -1299,7 +1305,8 @@ void Sel_PL_Sub(s16 PL_id, u16 sw) {
     Sound_SE(*Free_Ptr[PL_id]++);
     Setup_PL_Color(PL_id, sw);
     Correct_Control_Time(PL_id);
-    cursorLock[0] = 0;
+    choseChar[PL_id] = true;
+    cursorLock[PL_id] = 0;
 }
 
 void Sel_PL_Sub_CR(s16 PL_id) {
