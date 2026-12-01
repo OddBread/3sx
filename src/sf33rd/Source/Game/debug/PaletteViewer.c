@@ -2,6 +2,7 @@
 
 // #if DEBUG
 
+#include "/sf33rd/Source/Game/ui/palette_select.h"
 #include "sf33rd/Source/Game/debug/debug_config.h"
 #include "sf33rd/Source/Game/debug/external_palettes.h"
 #include "sf33rd/Source/Game/engine/charid.h"
@@ -17,10 +18,10 @@
 #include "sf33rd/Source/Game/rendering/texgroup_data.h"
 #include "sf33rd/Source/Game/system/ramcnt.h"
 #include "sf33rd/Source/Game/system/work_sys.h"
+#include "sf33rd/Source/Game/ui/glyph_renderer.h"
 #include "structs.h"
 
 #include <SDL3/SDL.h>
-// Colour row the viewer's palette should occupy.
 
 #define PALETTE_VIEWER_GROUPS 20 // groups 1..20 == Gill..Remy
 #define PALETTE_VIEWER_Z 0       // must stay < PRIO_BASE_SIZE (128)
@@ -32,11 +33,15 @@ static s16 viewer_colcd[2] = { 0, 0 };
 static CharInitData viewer_char_data[2];
 static s16 viewer_data_key[2] = { -1, -1 };
 
-// states for controlling
+// states for keeping track of what has been set
 static int loaded_grp[2] = { -1, -1 };
 static bool anim_ready[2] = { false, false };
-static struct ViewerPos viewer_positions[2] = { { 84, 100 }, { 310, 30 } };
-static int viewer_color_rows[2] = { 100, 164 };
+
+// the color rows the viewer palette sprites will temporarily store themselves in
+// if colors become weird, try changing these (they should be fine tho?)
+const u8 viewer_color_rows[2] = { 100, 164 };
+// used to position the sprites on the CSS
+const u8 viewer_offsets[2] = { 45, 135 };
 
 // Get a palette from a .ACT file and load it into the color row the preview uses
 // TODO: make this trigger on visibility change instead of just the swapping palettes call
@@ -89,6 +94,7 @@ static bool load_char_data(u8 grp, u8 id) {
     return true;
 }
 
+// Release a player's loaded sprite info
 void PaletteViewer_ReleaseSlot(u8 id) {
     if (id > 1)
         return;
@@ -177,9 +183,9 @@ void PaletteViewer_Draw(u8 id) {
     viewer_work[id].my_trans_mode = get_my_trans_mode(PALETTE_VIEWER_MTS);
     // the slot of the matrix setup by setup_screen_matrix
     viewer_work[id].my_family = 0;
-    // controls position
-    viewer_work[id].position_x = viewer_positions[id].x;
-    viewer_work[id].position_y = viewer_positions[id].y;
+    // controls position (TODO: maybe remove the (3 * id) offset for rightside player? im not sure)
+    viewer_work[id].position_x = palSelPos[id].x + viewer_offsets[0] + (3 * id);
+    viewer_work[id].position_y = 224 - palSelPos[id].y - viewer_offsets[1];
     viewer_work[id].position_z = PALETTE_VIEWER_Z;
     viewer_work[id].my_priority = PALETTE_VIEWER_Z;
     // controls palette

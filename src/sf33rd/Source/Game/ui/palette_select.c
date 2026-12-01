@@ -5,15 +5,13 @@
 // TODO: config to handle palette assignment on CSS timeouts
 #include "/sf33rd/Source/Game/ui/palette_select.h"
 #include "/sf33rd/Source/Game/debug/PaletteBuddy.h"
-#include "/sf33rd/Source/Game/ui/glyph_renderer.h"
 #include "SDL3/SDL_filesystem.h"
 #include "SDL3/SDL_stdinc.h"
-#include "core/renderer.h"
 #include "sf33rd/Source/Game/debug/debug_config.h"
-#include "sf33rd/Source/Game/debug/external_palettes.h"
 #include "sf33rd/Source/Game/engine/workuser.h"
 #include "sf33rd/Source/Game/rendering/dc_ghost.h"
 #include "sf33rd/Source/Game/rendering/mtrans.h"
+#include "sf33rd/Source/Game/ui/glyph_renderer.h"
 #include <SDL3/SDL.h>
 
 #if DEBUG
@@ -35,9 +33,10 @@ u8 paletteSelectVisible[2] = { 0, 0 };
 // stores the index and display name of the custom palette currently being looked at
 int paletteIndex[2] = { 0, 0 };
 char paletteName[2][32];
+const GlyphPosition palSelPos[2] = { (GlyphPosition) { 30, 10 }, (GlyphPosition) { 270, 70 } };
 
 // ui formatting vars
-const GlyphPosition paletteSelectPosition[2] = { (GlyphPosition) { 40, 20 }, (GlyphPosition) { 270, 100 } };
+
 const unsigned int paletteBGCols[2] = { 0xC0FFB508u, 0x98180800u };
 
 // TODO: move all storage via debug_config to a different location
@@ -200,9 +199,7 @@ static void DrawRect(float x, float y, float w, float h, unsigned int argb, f32 
 static void RenderPaletteSelectBG(u8 id) {
     if (id > 1)
         return;
-    DrawRect(
-        paletteSelectPosition[id].x - 10, paletteSelectPosition[id].y - 5, 120, 130, paletteBGCols[1], PrioBase[5]
-    );
+    DrawRect(palSelPos[id].x - 15, palSelPos[id].y - 5, 125, 150, paletteBGCols[1], PrioBase[5]);
 }
 
 // Renders the palette selection every frame, assuming it's enabled
@@ -216,7 +213,7 @@ void RenderPaletteSelect(u8 id) {
     }
 
     if (paletteSelectVisible[id] && paletteSelectEnabled[id]) {
-        glyph_renderer_state.position = paletteSelectPosition[id];
+        glyph_renderer_state.position = palSelPos[id];
         glyph_renderer_state.color = GLYPH_COLOR_DEFAULT;
         glyph_renderer_state.z = PrioBase[2];
         if (palLen[id] < 1 || palettes[id] == NULL) {
