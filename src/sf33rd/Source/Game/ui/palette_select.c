@@ -92,9 +92,8 @@ static void update_palette_name(u8 id) {
 }
 
 // Update the preview colors for a specified player
-// TODO: replace this with the sprite viewer code
 static void UpdatePreviewColors(u8 id, u8 character) {
-    if (id > 1 || id < 0 || character > 19) {
+    if (id > 1 || character > 19) {
         return;
     }
 

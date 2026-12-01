@@ -90,7 +90,7 @@ static bool load_char_data(u8 grp, u8 id) {
 }
 
 void PaletteViewer_ReleaseSlot(u8 id) {
-    if (id > 1 || id < 0)
+    if (id > 1)
         return;
     const int grp = loaded_grp[id];
 
@@ -109,6 +109,7 @@ void PaletteViewer_Release(void) {
     }
 }
 
+// Draw the palette preview sprite
 void PaletteViewer_Draw(u8 id) {
     if (!debug_config.spr_disp_on || No_Trans || id > 1 || id < 0) {
         if (G_No[1] != 1) {
@@ -116,11 +117,13 @@ void PaletteViewer_Draw(u8 id) {
         }
         return;
     }
+    // get character based on cursor position
     const int sel = ID_of_Face[Cursor_Y[id]][Cursor_X[id]] + 1;
 
     if (sel < 1 || sel > PALETTE_VIEWER_GROUPS)
         return;
 
+    // using the selected character, store the key to access the correct texture group in texgrplds[]
     const u8 grp = (u8)sel;
     const Character character = (Character)(sel - 1);
 
@@ -146,7 +149,6 @@ void PaletteViewer_Draw(u8 id) {
         anim_ready[id] = false;
     }
 
-    // ensure_palette(character);
     setup_screen_matrix();
 
     if (!anim_ready[id]) {
