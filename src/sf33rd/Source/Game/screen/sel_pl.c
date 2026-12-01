@@ -1280,6 +1280,21 @@ void Sel_PL_Sub(s16 PL_id, u16 sw) {
         return;
     }
 
+    // both characters cannot use the same palette on the same character
+    // (only checks by name, identical palettes with different names still work)
+    if (Sel_PL_Complete[PL_id ^ 1] != 0 && ID_of_Face[Cursor_Y[PL_id]][Cursor_X[PL_id]] == My_char[PL_id ^ 1]) {
+#if DEBUG
+        const bool same_pal =
+            debug_config.palette_override_enabled[PL_id] == debug_config.palette_override_enabled[PL_id ^ 1] &&
+            SDL_strcmp(debug_config.palette_override[PL_id], debug_config.palette_override[PL_id ^ 1]) == 0 &&
+            SDL_strlen(debug_config.palette_override[PL_id ^ 1]) != 0;
+#else
+        const bool same_pal = false;
+#endif
+        if (same_pal) {
+            return;
+        }
+    }
     Sel_PL_Complete[PL_id] = 1;
     My_char[PL_id] = ID_of_Face[Cursor_Y[PL_id]][Cursor_X[PL_id]];
 

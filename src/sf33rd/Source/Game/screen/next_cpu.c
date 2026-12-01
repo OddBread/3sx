@@ -1365,8 +1365,6 @@ void Setup_PL_Color(s16 PL_id, u16 sw) {
     }
 
     // force vanilla palettes to have priority over a slot if a custom palette has been assigned there
-    // FIXME: this does not take into account palette_override_enabled being changable after selecting a character. make
-    // that not possible anymore
     if (pal_lockout_occured && !debug_config.palette_override_enabled[PL_id] &&
         debug_config.palette_override_enabled[PL_id ^ 1]) {
         const s8 contested = Player_Color[PL_id ^ 1]; // slot the chooser asked for

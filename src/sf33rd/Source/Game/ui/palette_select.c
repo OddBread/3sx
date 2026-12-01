@@ -2,7 +2,7 @@
  * @file palette_select.c
  * character select custom palette selection UI
  */
-
+// TODO: config to handle palette assignment on CSS timeouts
 #include "/sf33rd/Source/Game/ui/palette_select.h"
 #include "/sf33rd/Source/Game/debug/PaletteBuddy.h"
 #include "/sf33rd/Source/Game/ui/glyph_renderer.h"
