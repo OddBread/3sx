@@ -41,7 +41,7 @@ static bool anim_ready[2] = { false, false };
 // if colors become weird, try changing these (they should be fine tho?)
 const u8 viewer_color_rows[2] = { 100, 164 };
 // used to position the sprites on the CSS
-const u8 viewer_offsets[2] = { 45, 135 };
+const s16 viewer_offsets[2] = { 50, 135 };
 
 // Get a palette from a .ACT file and load it into the color row the preview uses
 // TODO: make this trigger on visibility change instead of just the swapping palettes call
@@ -91,6 +91,12 @@ static bool load_char_data(u8 grp, u8 id) {
         ((uintptr_t*)&viewer_char_data[id])[i] = (uintptr_t)chd + ((u32*)chd)[i];
     }
     viewer_data_key[id] = texgrplds[grp].key;
+    // Gill's texture cannot be purged regularly like the others because it contains all of the textures before it as
+    // well, so it has to manually assign Gill's initialization data
+    if (grp == 1) {
+        char_init_data[plid_data[grp - 1]] = viewer_char_data[id];
+        parabora_own_table[grp - 1] = viewer_char_data[id].prot;
+    }
     return true;
 }
 
@@ -103,8 +109,8 @@ void PaletteViewer_ReleaseSlot(u8 id) {
     loaded_grp[id] = -1;
     viewer_data_key[id] = -1;
     anim_ready[id] = false;
-
-    if (grp >= 1 && grp <= PALETTE_VIEWER_GROUPS && loaded_grp[id ^ 1] != grp) {
+    // group 1 cannot be purged, since it contains both Gill's sprites and most blank helper frames
+    if (grp >= 2 && grp <= PALETTE_VIEWER_GROUPS && loaded_grp[id ^ 1] != grp) {
         purge_texture_group((u8)grp);
     }
 }

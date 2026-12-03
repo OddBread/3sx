@@ -33,9 +33,13 @@ u8 paletteSelectVisible[2] = { 0, 0 };
 // stores the index and display name of the custom palette currently being looked at
 int paletteIndex[2] = { 0, 0 };
 char paletteName[2][32];
-const GlyphPosition palSelPos[2] = { (GlyphPosition) { 30, 10 }, (GlyphPosition) { 270, 70 } };
 
-// ui formatting vars
+// position controls
+const s16 BGRectSize[2] = { 125, 155 };
+const u16 BGRectPadding[2] = { 5, 5 };
+const GlyphPosition palSelPos[2] = { (GlyphPosition) { BGRectPadding[0] + 10, BGRectPadding[1] + 10 },
+                                     (GlyphPosition) { 384 - BGRectPadding[0] - BGRectSize[0],
+                                                       224 - BGRectPadding[1] - BGRectSize[1] } };
 
 const unsigned int paletteBGCols[2] = { 0xC0FFB508u, 0x98180800u };
 
@@ -199,7 +203,14 @@ static void DrawRect(float x, float y, float w, float h, unsigned int argb, f32 
 static void RenderPaletteSelectBG(u8 id) {
     if (id > 1)
         return;
-    DrawRect(palSelPos[id].x - 15, palSelPos[id].y - 5, 125, 150, paletteBGCols[1], PrioBase[5]);
+    DrawRect(
+        palSelPos[id].x - BGRectPadding[0],
+        palSelPos[id].y - BGRectPadding[1],
+        BGRectSize[0],
+        BGRectSize[1],
+        paletteBGCols[1],
+        PrioBase[5]
+    );
 }
 
 // Renders the palette selection every frame, assuming it's enabled
@@ -215,7 +226,7 @@ void RenderPaletteSelect(u8 id) {
     if (paletteSelectVisible[id] && paletteSelectEnabled[id]) {
         glyph_renderer_state.position = palSelPos[id];
         glyph_renderer_state.color = GLYPH_COLOR_DEFAULT;
-        glyph_renderer_state.z = PrioBase[2];
+        glyph_renderer_state.z = PrioBase[0];
         if (palLen[id] < 1 || palettes[id] == NULL) {
             glyph_renderer_state.color = GLYPH_COLOR_HEAVY;
             GlyphRenderer_DrawString("NO PALETTES FOUND");
@@ -224,7 +235,6 @@ void RenderPaletteSelect(u8 id) {
 #if DEBUG
             PaletteViewer_Draw(id);
 #endif
-
             GlyphRenderer_DrawString("%d: %s", paletteIndex[id], paletteName[id]);
         }
     }
