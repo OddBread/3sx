@@ -117,10 +117,9 @@ void PaletteViewer_Release(void) {
 
 // Draw the palette preview sprite
 void PaletteViewer_Draw(u8 id) {
-    if (!debug_config.spr_disp_on || No_Trans || id > 1 || id < 0) {
-        if (G_No[1] != 1) {
-            PaletteViewer_ReleaseSlot(id);
-        }
+    if (No_Trans || id > 1 || G_No[1] != 1 || Sel_PL_Complete[0] != 0 || Sel_PL_Complete[1] != 0) {
+        PaletteViewer_ReleaseSlot(0);
+        PaletteViewer_ReleaseSlot(1);
         return;
     }
     // get character based on cursor position
